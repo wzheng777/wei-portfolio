@@ -1,18 +1,19 @@
 # Wei Zheng: 3D portfolio
 
-Personal portfolio for **Wei Zheng, P.Eng.**, a senior software engineer who builds mobile apps and works on the Android platform underneath them (AOSP/BSP, bootloaders, BLE, GNSS data and cloud services).
+Personal portfolio for **Wei Zheng, P.Eng.**, a senior software engineer who builds mobile apps (native and React Native), works on the Android platform underneath them (AOSP/BSP), and builds the backend services, React web apps and DGNSS correction services that connect devices to satellite data.
 
 ![Hero at 1440 px](screenshots-review/hero-desktop.jpg)
 
-## Concept: apps on the Android platform
+## Concept: one DGNSS signal path through the whole stack
 
-A soft-clay 3D diorama in a pastel studio:
+A soft-clay 3D diorama in a pastel studio that follows a correction signal from orbit to the screen:
 
-- **Centre:** a rounded, procedural smartphone standing on a stack of five cream slabs, the Android platform stack. Top to bottom: **Apps, Framework, System services / HAL, Linux kernel, Bootloader** (labels are crisp 3D text in Space Grotesk). Gentle green pulses rise through the layers into the phone.
-- **Around the phone:** a few floating app cards and icons that drift with the pointer.
-- **Wei's character** (a stylized 3D illustration holding an open laptop) stands beside the stack. A green dashed signal runs from his laptop screen to the phone, as if deploying to the device.
-- **Overhead:** a small satellite on an orbit ring sends an orange dashed downlink to the phone (GNSS data).
-- **Scroll:** the camera travels from the stack up toward the orbit.
+- **Overhead:** a small satellite on an orbit ring sends an orange dashed downlink to a **GNSS ground reference station** (antenna dome on a tripod mast).
+- **Backend:** the station feeds a compact **server node** with pulsing status lights, standing for backend services.
+- **Clients:** the server streams correction data as animated dashed lines to a **smartphone** and to a floating **browser window** with a simple React-style web UI (the browser window is hidden on small phones to keep the scene clear).
+- **The platform:** the phone stands on a stack of five cream slabs, the Android platform stack. Top to bottom: **Apps, Framework, System services / HAL, Linux kernel, Bootloader** (crisp 3D labels in Space Grotesk), with green pulses rising into the phone.
+- **Wei's character** (a stylized 3D illustration holding an open laptop) stands beside the stack. A green dashed signal runs from his laptop to the phone, as if deploying a build to the device.
+- **Scroll:** the camera travels from the stack up toward the orbit. Without WebGL, a static drawing of the same path is shown; with reduced motion, the scene stays still.
 
 Palette: periwinkle background `#B3BFE9`, cream panels and slabs, navy text and phone, bold orange accents, green signal glow.
 

@@ -28,7 +28,7 @@ export function Hero({ webgl }: { webgl: boolean }) {
         <img src={avatarUrl} alt={profile.avatarAlt} className="sr-only" />
       ) : (
         <>
-          {/* No-WebGL hero: one static group, Wei (laptop) on the left, phone on the Android platform stack on the right. */}
+          {/* No-WebGL hero: one static group, Wei (laptop) on the left, the DGNSS signal path diorama on the right. */}
           <div className="pointer-events-none absolute left-1/2 top-[4.6rem] aspect-[760/560] h-[34svh] -translate-x-1/2 sm:left-auto sm:right-[-2%] sm:top-auto sm:bottom-[3svh] sm:h-[52svh] sm:translate-x-0 sm:bottom-[14svh]">
             <div aria-hidden="true" className="absolute inset-0"><StaticScene /></div>
             <img src={avatarUrl} alt={profile.avatarAlt} width={496} height={1092} className="absolute bottom-[3%] left-[1%] h-[64%] w-auto" />
