@@ -1,0 +1,92 @@
+{
+  "desktop-1440": {
+    "scrollW": 1440,
+    "clientW": 1440,
+    "canvas": true,
+    "canvasHidden": true,
+    "svgFallback": false,
+    "smallTargets": [],
+    "errors": [],
+    "axe": [],
+    "tabs": [
+      "A:Skip to content outline=solid",
+      "A:Wei ZhengP.Eng. outline=solid",
+      "A:About outline=solid",
+      "A:Experience outline=solid",
+      "A:Skills outline=solid",
+      "A:Work outline=solid"
+    ]
+  },
+  "mobile-390": {
+    "scrollW": 390,
+    "clientW": 390,
+    "canvas": true,
+    "canvasHidden": true,
+    "svgFallback": false,
+    "smallTargets": [],
+    "errors": [],
+    "axe": [],
+    "tabs": [
+      "A:Skip to content outline=solid",
+      "A:Wei ZhengP.Eng. outline=solid",
+      "BUTTON:Open menu outline=solid",
+      "A:LinkedInMessage me on Linked outline=solid",
+      "A:GitHub (opens in a new tab) outline=solid",
+      "A:Email outline=solid"
+    ]
+  },
+  "mobile-360": {
+    "scrollW": 360,
+    "clientW": 360,
+    "canvas": true,
+    "canvasHidden": true,
+    "svgFallback": false,
+    "smallTargets": [],
+    "errors": [],
+    "axe": [],
+    "tabs": [
+      "A:Skip to content outline=solid",
+      "A:Wei ZhengP.Eng. outline=solid",
+      "BUTTON:Open menu outline=solid",
+      "A:LinkedInMessage me on Linked outline=solid",
+      "A:GitHub (opens in a new tab) outline=solid",
+      "A:Email outline=solid"
+    ]
+  },
+  "reduced-motion-1440": {
+    "scrollW": 1440,
+    "clientW": 1440,
+    "canvas": true,
+    "canvasHidden": true,
+    "svgFallback": false,
+    "smallTargets": [],
+    "errors": [],
+    "axe": [],
+    "tabs": [
+      "A:Skip to content outline=solid",
+      "A:Wei ZhengP.Eng. outline=solid",
+      "A:About outline=solid",
+      "A:Experience outline=solid",
+      "A:Skills outline=solid",
+      "A:Work outline=solid"
+    ]
+  },
+  "no-webgl-1440": {
+    "scrollW": 1440,
+    "clientW": 1440,
+    "canvas": false,
+    "canvasHidden": false,
+    "svgFallback": false,
+    "smallTargets": [],
+    "errors": [],
+    "axe": [],
+    "tabs": [
+      "A:Skip to content outline=solid",
+      "A:Wei ZhengP.Eng. outline=solid",
+      "A:About outline=solid",
+      "A:Experience outline=solid",
+      "A:Skills outline=solid",
+      "A:Work outline=solid"
+    ]
+  }
+}
