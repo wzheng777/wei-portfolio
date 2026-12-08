@@ -109,9 +109,9 @@ function appScreenTexture() {
 }
 
 /** Crisp label: drei <Text> (troika SDF) with the site's Space Grotesk, self-hosted. */
-function Label({ text, position, color = C.navy, size = 0.19 }: { text: string; position: [number, number, number]; color?: string; size?: number }) {
+function Label({ text, position, color = C.navy, size = 0.19, anchorX = 'left' }: { text: string; position: [number, number, number]; color?: string; size?: number; anchorX?: 'left' | 'center' | 'right' }) {
   return (
-    <Text font={fontUrl} fontSize={size} color={color} anchorX="left" anchorY="middle" position={position}>
+    <Text font={fontUrl} fontSize={size} color={color} anchorX={anchorX} anchorY="middle" position={position}>
       {text}
     </Text>
   )
@@ -163,12 +163,12 @@ function Stack({ quality, reduced }: { quality: 'high' | 'low'; reduced: boolean
             <RoundedBox args={[SLAB_W, SLAB_H, SLAB_D]} radius={0.12} smoothness={4} position={[0, y, SLAB_Z]}>
               <meshStandardMaterial color={slabColors[i]} roughness={0.92} metalness={0} />
             </RoundedBox>
-            {/* small orange tab on the front edge marks each layer */}
-            <mesh position={[SLAB_W / 2 - 1.95, y, SLAB_Z + SLAB_D / 2 + 0.005]}>
+            {/* labels sit on the left of the front face so the longest one ("System services / HAL") never runs off screen */}
+            <mesh position={[-SLAB_W / 2 + 0.32, y, SLAB_Z + SLAB_D / 2 + 0.005]}>
               <boxGeometry args={[0.04, SLAB_H * 0.55, 0.02]} />
               <meshStandardMaterial color={C.orange} roughness={0.8} />
             </mesh>
-            <Label text={name} position={[SLAB_W / 2 - 1.82, y, SLAB_Z + SLAB_D / 2 + 0.01]} />
+            <Label text={name} size={0.17} position={[-SLAB_W / 2 + 0.42, y, SLAB_Z + SLAB_D / 2 + 0.01]} />
           </group>
         )
       })}
@@ -283,7 +283,7 @@ function FloatingCards({ reduced }: { reduced: boolean }) {
   )
 }
 
-/* ---------- satellite + GNSS downlink to the phone ---------- */
+/* ---------- satellite + GNSS downlink to the ground reference station ---------- */
 const ORBIT_R = 5
 const ORBIT_H = PHONE_TOP + 0.7
 
@@ -295,14 +295,14 @@ function Satellite({ reduced }: { reduced: boolean }) {
     return new THREE.Vector3(Math.cos(a) * ORBIT_R, ORBIT_H, Math.sin(a) * ORBIT_R)
   }), [])
   useFrame((state, dt) => {
-    const t = reduced ? -1.75 : state.clock.elapsedTime * 0.14 - 1.75
+    const t = reduced ? -0.9 : state.clock.elapsedTime * 0.05 - 0.9
     if (!g.current) return
     g.current.position.set(Math.cos(t) * ORBIT_R, ORBIT_H, Math.sin(t) * ORBIT_R)
-    g.current.lookAt(0, PHONE_TOP, SLAB_Z)
+    g.current.lookAt(STATION_POS.x, STATION_TOP, STATION_POS.z)
     const l = link.current
     if (l) {
       const p = g.current.position
-      l.geometry.setPositions([p.x, p.y - 0.1, p.z, 0, PHONE_TOP, SLAB_Z])
+      l.geometry.setPositions([p.x, p.y - 0.1, p.z, STATION_POS.x, STATION_TOP, STATION_POS.z])
       l.computeLineDistances()
       if (!reduced) (l.material as unknown as { dashOffset: number }).dashOffset -= dt * 1.2
     }
@@ -407,7 +407,175 @@ function Avatar({ reduced }: { reduced: boolean }) {
   )
 }
 
-/** Green signal from Wei's laptop screen to the phone: deploying to the device. */
+
+/* ---------- DGNSS signal path: ground reference station -> backend server -> phone + browser ---------- */
+const STATION_POS = new THREE.Vector3(2.8, stackTop, -1.85)
+const STATION_TOP = 1.95
+const SERVER_POS = new THREE.Vector3(3.35, stackTop, -0.45)
+const SERVER_TOP = 1.42
+const BROWSER_POS = new THREE.Vector3(3.35, stackTop + 2.85, -1.0)
+const PHONE_RIGHT_MID = new THREE.Vector3(PHONE_W / 2 + 0.02, PHONE_Y + 0.35, SLAB_Z + 0.05)
+
+function GroundStation() {
+  const legs = useMemo(() => [0, 1, 2].map((i) => {
+    const a = (i / 3) * Math.PI * 2 + Math.PI / 6
+    return { x: Math.cos(a), z: Math.sin(a) }
+  }), [])
+  return (
+    <group position={STATION_POS} scale={0.95}>
+      {legs.map((l, i) => {
+        // leg runs from the apex (0, 1.0, 0) down to the foot (l.x*0.5, 0, l.z*0.5)
+        const foot = new THREE.Vector3(l.x * 0.5, 0, l.z * 0.5)
+        const apex = new THREE.Vector3(0, 1.0, 0)
+        const mid = foot.clone().add(apex).multiplyScalar(0.5)
+        const dir = apex.clone().sub(foot)
+        const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize())
+        return (
+          <mesh key={i} position={mid} quaternion={q}>
+            <cylinderGeometry args={[0.035, 0.05, dir.length(), 10]} />
+            <meshStandardMaterial color={C.navy} roughness={0.7} />
+          </mesh>
+        )
+      })}
+      <mesh position={[0, 1.3, 0]}>
+        <cylinderGeometry args={[0.05, 0.06, 0.6, 12]} />
+        <meshStandardMaterial color={C.silver} roughness={0.5} />
+      </mesh>
+      <mesh position={[0, 1.62, 0]}>
+        <cylinderGeometry args={[0.34, 0.36, 0.12, 32]} />
+        <meshStandardMaterial color={C.cream} roughness={0.85} />
+      </mesh>
+      <mesh position={[0, 1.7, 0]} scale={[1, 0.55, 1]}>
+        <sphereGeometry args={[0.27, 28, 16]} />
+        <meshStandardMaterial color="#FFFFFF" roughness={0.6} />
+      </mesh>
+      <mesh position={[0, 1.66, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.35, 0.025, 8, 40]} />
+        <meshStandardMaterial color={C.orange} roughness={0.6} />
+      </mesh>
+    </group>
+  )
+}
+
+function BackendServer({ reduced }: { reduced: boolean }) {
+  const leds = useRef<THREE.MeshBasicMaterial[]>([])
+  useFrame((state) => {
+    if (reduced) return
+    leds.current.forEach((m, i) => {
+      if (m) m.opacity = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(state.clock.elapsedTime * 3 + i * 1.3))
+    })
+  })
+  return (
+    <group position={SERVER_POS} scale={0.75}>
+      <RoundedBox args={[0.95, SERVER_TOP, 0.8]} radius={0.1} smoothness={4} position={[0, SERVER_TOP / 2, 0]}>
+        <meshStandardMaterial color={C.cream} roughness={0.9} />
+      </RoundedBox>
+      {[0, 1, 2].map((i) => {
+        const y = 0.28 + i * 0.4
+        return (
+          <group key={i}>
+            <RoundedBox args={[0.78, 0.28, 0.04]} radius={0.05} smoothness={3} position={[0, y, 0.4]}>
+              <meshStandardMaterial color={i === 1 ? C.navy2 : C.navy} roughness={0.7} />
+            </RoundedBox>
+            {[0, 1].map((k) => (
+              <mesh key={k} position={[-0.27 + k * 0.13, y, 0.425]}>
+                <sphereGeometry args={[0.035, 10, 10]} />
+                <meshBasicMaterial ref={(m) => { if (m) leds.current[i * 2 + k] = m }} color={k ? C.orange : C.green} transparent toneMapped={false} />
+              </mesh>
+            ))}
+            <mesh position={[0.2, y, 0.425]}>
+              <boxGeometry args={[0.22, 0.03, 0.01]} />
+              <meshStandardMaterial color={C.silver} roughness={0.6} />
+            </mesh>
+          </group>
+        )
+      })}
+    </group>
+  )
+}
+
+function webUiTexture() {
+  const W = 640, H = 440
+  const c = document.createElement('canvas')
+  c.width = W; c.height = H
+  const g = c.getContext('2d')!
+  g.fillStyle = '#FBF6EC'; roundedPath(g, 0, 0, W, H, 36); g.fill()
+  g.fillStyle = '#E9E1D1'; g.beginPath(); g.moveTo(0, 70); g.lineTo(0, 36); g.quadraticCurveTo(0, 0, 36, 0); g.lineTo(W - 36, 0); g.quadraticCurveTo(W, 0, W, 36); g.lineTo(W, 70); g.closePath(); g.fill()
+  ;['#F26B1D', '#E2B23C', '#1FAE55'].forEach((col, i) => { g.fillStyle = col; g.beginPath(); g.arc(36 + i * 30, 35, 10, 0, Math.PI * 2); g.fill() })
+  g.fillStyle = '#FBF6EC'; roundedPath(g, 140, 18, 360, 34, 17); g.fill()
+  g.fillStyle = '#1E2747'; roundedPath(g, 36, 100, 90, 22, 11); g.fill()
+  g.fillStyle = '#B3BFE9'
+  ;[0, 1, 2].forEach((i) => { roundedPath(g, 400 + i * 70, 102, 52, 18, 9); g.fill() })
+  g.fillStyle = '#1E2747'; roundedPath(g, 36, 150, 340, 30, 15); g.fill()
+  g.fillStyle = '#9AA8E0'; roundedPath(g, 36, 196, 260, 18, 9); g.fill()
+  g.fillStyle = '#F26B1D'; roundedPath(g, 36, 236, 120, 40, 20); g.fill()
+  ;['#B3BFE9', '#F1EADC', '#1FAE55'].forEach((col, i) => {
+    g.fillStyle = col; roundedPath(g, 36 + i * 196, 310, 176, 100, 24); g.fill()
+  })
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  t.anisotropy = 4
+  return t
+}
+
+function BrowserWindow({ reduced }: { reduced: boolean }) {
+  const tex = useMemo(webUiTexture, [])
+  const g = useRef<THREE.Group>(null)
+  useFrame((state) => {
+    if (!g.current) return
+    g.current.quaternion.copy(state.camera.quaternion)
+    if (!reduced) g.current.position.y = BROWSER_POS.y + Math.sin(state.clock.elapsedTime * 0.8) * 0.06
+  })
+  return (
+    <group ref={g} position={BROWSER_POS}>
+      <RoundedBox args={[1.5, 1.08, 0.1]} radius={0.1} smoothness={3}>
+        <meshStandardMaterial color={C.cream} roughness={0.9} />
+      </RoundedBox>
+      <mesh position={[0, 0, 0.056]}>
+        <planeGeometry args={[1.42, 1.0]} />
+        <meshBasicMaterial map={tex} transparent toneMapped={false} />
+      </mesh>
+    </group>
+  )
+}
+
+type Bez = { setPoints: (a: THREE.Vector3, b: THREE.Vector3, m: THREE.Vector3) => void; material: { dashOffset: number } } | null
+type BezRef = React.RefObject<React.ComponentRef<typeof QuadraticBezierLine> | null>
+
+/** Dashed correction-data streams: station -> server -> phone, server -> browser. */
+function SignalPath({ reduced, showBrowser }: { reduced: boolean; showBrowser: boolean }) {
+  const a = useRef<React.ComponentRef<typeof QuadraticBezierLine>>(null)
+  const b = useRef<React.ComponentRef<typeof QuadraticBezierLine>>(null)
+  const c = useRef<React.ComponentRef<typeof QuadraticBezierLine>>(null)
+  const pts = useMemo(() => {
+    const stationOut = new THREE.Vector3(STATION_POS.x + 0.35, stackTop + 0.08, STATION_POS.z + 0.45)
+    const serverIn = new THREE.Vector3(SERVER_POS.x + 0.1, stackTop + SERVER_TOP, SERVER_POS.z - 0.3)
+    const serverLeft = new THREE.Vector3(SERVER_POS.x - 0.45, stackTop + SERVER_TOP * 0.55, SERVER_POS.z + 0.1)
+    const serverTop = new THREE.Vector3(SERVER_POS.x + 0.05, stackTop + SERVER_TOP, SERVER_POS.z - 0.1)
+    const browserIn = new THREE.Vector3(BROWSER_POS.x + 0.2, BROWSER_POS.y - 0.64, BROWSER_POS.z + 0.08)
+    return {
+      stationOut, serverIn, serverLeft, serverTop, browserIn,
+      midA: stationOut.clone().lerp(serverIn, 0.5).add(new THREE.Vector3(0.75, 0.1, 0.2)),
+      midB: serverLeft.clone().lerp(PHONE_RIGHT_MID, 0.5).add(new THREE.Vector3(0, 0.15, 0.35)),
+      midC: serverTop.clone().lerp(browserIn, 0.5).add(new THREE.Vector3(0.35, 0, 0)),
+    }
+  }, [])
+  useFrame((_, dt) => {
+    for (const r of [a, b, c] as BezRef[]) {
+      const l = r.current as unknown as Bez
+      if (l && !reduced) l.material.dashOffset -= dt * 1.1
+    }
+  })
+  return (
+    <>
+      <QuadraticBezierLine ref={a} start={pts.stationOut} end={pts.serverIn} mid={pts.midA} color={C.orange} lineWidth={2.2} dashed dashSize={0.14} gapSize={0.1} />
+      <QuadraticBezierLine ref={b} start={pts.serverLeft} end={PHONE_RIGHT_MID} mid={pts.midB} color={C.orange} lineWidth={2.4} dashed dashSize={0.16} gapSize={0.1} />
+      {showBrowser && <QuadraticBezierLine ref={c} start={pts.serverTop} end={pts.browserIn} mid={pts.midC} color={C.orange} lineWidth={2.2} dashed dashSize={0.14} gapSize={0.1} />}
+    </>
+  )
+}
+
+/** Green signal from Wei's laptop screen to the phone: building and deploying apps. */
 function LaptopLink({ reduced }: { reduced: boolean }) {
   const line = useRef<React.ComponentRef<typeof QuadraticBezierLine>>(null)
   const glow = useRef<THREE.Sprite>(null)
@@ -487,9 +655,9 @@ function Rig({ group, reduced }: { group: React.RefObject<THREE.Group | null>; r
       const centerPx = band.current.top + bandPx / 2
       // same front-left angle as desktop, distance fitted to the content box (incl. orbit + satellite overhead)
       const left = AV_POS.x - AV_W / 2 - 0.2
-      const right = Math.max(SLAB_W / 2, ORBIT_R * 0.55)
+      const right = STATION_POS.x + 0.6
       const contentW = right - left
-      const contentH = ORBIT_H + 0.3
+      const contentH = ORBIT_H + 0.45
       const wx = (left + right) / 2
       const fit = 0.96
       const dH = (contentH * fit * vh) / (2 * tan * bandPx)
@@ -524,6 +692,7 @@ function Rig({ group, reduced }: { group: React.RefObject<THREE.Group | null>; r
 
 function World({ quality, reduced }: { quality: 'high' | 'low'; reduced: boolean }) {
   const group = useRef<THREE.Group>(null)
+  const showBrowser = useThree((st) => st.size.width >= 520)
   return (
     <>
       <Rig group={group} reduced={reduced} />
@@ -532,6 +701,10 @@ function World({ quality, reduced }: { quality: 'high' | 'low'; reduced: boolean
         <Phone reduced={reduced} />
         <FloatingCards reduced={reduced} />
         <Satellite reduced={reduced} />
+        <GroundStation />
+        <BackendServer reduced={reduced} />
+        {showBrowser && <BrowserWindow reduced={reduced} />}
+        <SignalPath reduced={reduced} showBrowser={showBrowser} />
         <Avatar reduced={reduced} />
         <LaptopLink reduced={reduced} />
       </group>

@@ -37,9 +37,9 @@ export const profile = {
   credential: 'P.Eng.',
   title: 'Senior software engineer',
   lead:
-    'I build mobile apps and work on the Android platform underneath them: AOSP and BSP, bootloaders, BLE, and the GNSS data and cloud services the apps rely on.',
+    'I build mobile apps (native and React Native) and work on the Android platform underneath them (AOSP/BSP), plus the backend services, React web apps and DGNSS correction services that connect devices to satellite data.',
   avatarAlt:
-    'Stylized 3D character of Wei Zheng in a navy suit and glasses, holding an open laptop.',
+    'Stylized 3D character of Wei Zheng in a navy suit and glasses, holding an open laptop, beside a clay diorama of a DGNSS signal path: a satellite sends data to a ground reference station, which feeds a backend server that streams corrections to a phone on the Android platform stack and to a browser window.',
   facts: ['15+ years shipping software'],
   links: {
     linkedin: 'https://www.linkedin.com/in/xing-wei-wei-zheng-74b4a417/',
@@ -52,7 +52,7 @@ export const profile = {
 
 export const about = {
   paragraphs: [
-    'I have spent more than 15 years building software for every layer of a connected device. At DDS Wireless I customized Android for taxi and paratransit fleet hardware: board support packages, U-Boot, display and card-reader bring-up, and download-and-replace firmware OTA updates (with custom recovery). At Rx Networks I built GNSS correction software, from an Android NTRIP client library in C++ to a Java Netty caster and the Python pipelines feeding InfluxDB and Grafana.',
+    'I have spent more than 15 years building software for every layer of a connected device. At DDS Wireless I customized Android for taxi and paratransit fleet hardware: board support packages, U-Boot, display and card-reader bring-up, and download-and-replace firmware OTA updates (with custom recovery). At Rx Networks I built GNSS correction software end to end: an Android NTRIP client library in C++, a Java Netty caster, SSR2OSR and DGNSS servers, and the Python pipelines feeding InfluxDB and Grafana. Across jobs I have also built web and React Native front ends.',
     'I started on the hardware side as an electronics technologist, designing and testing power supply and DC/DC converter prototypes, and lab work with oscilloscopes, multimeters and signal generators is still part of my toolkit, along with FCC, ISED and CE regulatory testing. I have mentored junior developers and coached new engineers along the way.',
   ],
   details: [
@@ -85,10 +85,10 @@ export const experience: Role[] = [
     highlights: [
       'Developed and tested an Android NTRIP client library in C++, work that led directly to a partnership announcement with Qualcomm on meter-level location accuracy for mobile devices.',
       'Built an NTRIP caster on Java Netty non-blocking I/O, scaling to 10,000 concurrent connections per server.',
+      'Developed and maintained SSR2OSR and DGNSS servers in Java and Maven, improving the accuracy and reliability of real-time geolocation services.',
       'Automated GNSS data processing with Python, NumPy and Pandas, ingesting into InfluxDB for real-time Grafana dashboards.',
     ],
     more: [
-      'Developed and maintained SSR2OSR and DGNSS servers in Java and Maven for real-time geolocation services.',
       'Implemented identity and access management with Keycloak.',
       'Wrote Kubernetes configuration for resource allocation and uptime, and automated Linux deployment and debugging with Bash.',
       'Built an Android demo app in Kotlin (MVVM, LiveData, Navigation) showing real-time location tracking.',
@@ -180,11 +180,16 @@ export const skills: SkillGroup[] = [
   {
     name: 'Mobile',
     blurb: 'Native and cross-platform apps on top of the hardware.',
-    items: ['Android (Java, Kotlin)', 'iOS (Objective-C)', 'React Native', 'Xamarin / C#', 'TomTom SDK', 'Firebase'],
+    items: ['Android (Java, Kotlin)', 'iOS (Objective-C)', 'React Native', 'React', 'Xamarin / C#', 'TomTom SDK', 'Firebase'],
+  },
+  {
+    name: 'Web',
+    blurb: 'Browser apps and the services behind them.',
+    items: ['React', 'JavaScript', 'jQuery', 'Bootstrap', 'Node.js / Express', 'Redux'],
   },
   {
     name: 'Backend & cloud',
-    blurb: 'Services that devices talk to.',
+    blurb: 'Backend services that devices and apps talk to.',
     items: ['Java, Netty (NIO)', 'Node.js / Express', 'Keycloak IAM', 'AWS', 'Kubernetes', 'Docker', 'Jenkins, Puppet, CI/CD', 'REST, GraphQL'],
   },
   {
@@ -215,6 +220,13 @@ export const projects: Project[] = [
     href: null,
   },
   {
+    name: 'DGNSS and SSR2OSR servers',
+    context: 'Rx Networks, 2020–2024',
+    summary: 'Java and Maven servers for SSR2OSR and DGNSS processing that improved the accuracy and reliability of real-time geolocation services.',
+    stack: ['Java', 'Maven', 'DGNSS', 'SSR2OSR'],
+    href: null,
+  },
+  {
     name: 'Fleet Android platform',
     context: 'DDS Wireless, 2014–2018',
     summary: 'Custom Android for taxi and paratransit hardware: BSP and U-Boot, card-reader USB drivers, LCD bring-up, and download-and-replace firmware OTA updates (with custom recovery).',
@@ -224,7 +236,7 @@ export const projects: Project[] = [
   {
     name: 'Taxi & paratransit apps',
     context: 'DDS Wireless, 2019–2020',
-    summary: 'End-to-end React Native platform with a dispatch app, a hailing app, and a TomTom turn-by-turn map component.',
+    summary: 'End-to-end React Native platform for Android and iOS with a dispatch app, a hailing app, and a TomTom turn-by-turn map component.',
     stack: ['React Native', 'TomTom SDK', 'Android', 'iOS'],
     href: null,
   },
