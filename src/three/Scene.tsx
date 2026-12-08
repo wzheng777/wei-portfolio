@@ -221,70 +221,13 @@ function Phone({ reduced }: { reduced: boolean }) {
   )
 }
 
-/* ---------- floating app cards orbiting the phone, reacting to the pointer ---------- */
-function appCardTexture(kind: number) {
-  const c = document.createElement('canvas')
-  c.width = c.height = 256
-  const g = c.getContext('2d')!
-  g.fillStyle = kind === 3 ? '#1E2747' : '#FBF6EC'
-  roundedPath(g, 6, 6, 244, 244, 52); g.fill()
-  if (kind === 0) {
-    g.fillStyle = '#F26B1D'; roundedPath(g, 40, 40, 176, 110, 26); g.fill()
-    g.fillStyle = '#1E2747'; roundedPath(g, 40, 172, 130, 18, 9); g.fill()
-    g.fillStyle = '#B3BFE9'; roundedPath(g, 40, 202, 90, 14, 7); g.fill()
-  } else if (kind === 1) {
-    ;['#B3BFE9', '#1FAE55', '#F26B1D', '#1E2747'].forEach((col, i) => {
-      g.fillStyle = col; roundedPath(g, 46 + (i % 2) * 88, 46 + Math.floor(i / 2) * 88, 76, 76, 22); g.fill()
-    })
-  } else if (kind === 2) {
-    g.strokeStyle = '#F26B1D'; g.lineWidth = 16; g.lineCap = 'round'
-    g.beginPath(); g.moveTo(50, 180); g.lineTo(100, 120); g.lineTo(140, 150); g.lineTo(206, 70); g.stroke()
-    g.fillStyle = '#1E2747'; roundedPath(g, 50, 206, 156, 14, 7); g.fill()
-  } else {
-    g.strokeStyle = '#1FAE55'; g.lineWidth = 14
-    for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(128, 150, 30 + i * 30, Math.PI * 1.2, Math.PI * 1.8); g.stroke() }
-    g.fillStyle = '#1FAE55'; g.beginPath(); g.arc(128, 150, 12, 0, Math.PI * 2); g.fill()
-  }
-  const t = new THREE.CanvasTexture(c)
-  t.colorSpace = THREE.SRGBColorSpace
-  return t
-}
-
-function FloatingCards({ reduced }: { reduced: boolean }) {
-  const textures = useMemo(() => [0, 1, 2, 3].map(appCardTexture), [])
-  const refs = useRef<(THREE.Mesh | null)[]>([])
-  const cards = useMemo(() => [
-    { r: 2.6, y: PHONE_Y + 0.9, a: 0.6, s: 0.18 },
-    { r: 3.1, y: PHONE_Y - 0.3, a: 2.4, s: -0.14 },
-    { r: 2.8, y: PHONE_Y + 1.6, a: 4.1, s: 0.12 },
-    { r: 3.4, y: PHONE_Y + 0.3, a: 5.4, s: -0.1 },
-  ], [])
-  useFrame((state, dt) => {
-    cards.forEach((c, i) => {
-      const m = refs.current[i]
-      if (!m) return
-      if (!reduced) c.a += dt * c.s
-      const px = reduced ? 0 : state.pointer.x * 0.35
-      const py = reduced ? 0 : state.pointer.y * 0.2
-      const bob = reduced ? 0 : Math.sin(state.clock.elapsedTime * 0.9 + i) * 0.08
-      m.position.set(Math.cos(c.a) * c.r + px * (1 + i * 0.2), c.y + bob + py * (i % 2 ? 1 : -1), SLAB_Z + Math.sin(c.a) * c.r * 0.7)
-      m.quaternion.copy(state.camera.quaternion)
-    })
-  })
-  return (
-    <>
-      {cards.map((_, i) => (
-        <mesh key={i} ref={(el) => { refs.current[i] = el }}>
-          <planeGeometry args={[0.62, 0.62]} />
-          <meshBasicMaterial map={textures[i]} transparent alphaTest={0.05} toneMapped={false} side={THREE.DoubleSide} />
-        </mesh>
-      ))}
-    </>
-  )
-}
-
 /* ---------- satellite + GNSS downlink to the ground reference station ---------- */
 const ORBIT_R = 5
+const DL_N = 48
+const _dl0 = new THREE.Vector3()
+const _dlPts: number[] = new Array((DL_N + 1) * 3).fill(0)
+/** Wide-screen downlink: cubic arc from the satellite over the phone to the station antenna. */
+const _dlCurve = new THREE.CubicBezierCurve3(new THREE.Vector3(), new THREE.Vector3(-2.5, 6.6, -6.0), new THREE.Vector3(3.4, 6.2, 1.0), new THREE.Vector3())
 const ORBIT_H = PHONE_TOP + 0.7
 
 function Satellite({ reduced }: { reduced: boolean }) {
@@ -294,15 +237,32 @@ function Satellite({ reduced }: { reduced: boolean }) {
     const a = (i / 128) * Math.PI * 2
     return new THREE.Vector3(Math.cos(a) * ORBIT_R, ORBIT_H, Math.sin(a) * ORBIT_R)
   }), [])
+  // Wide screens: the satellite sits on the back-left of the orbit, in the sky left of the phone.
+  // Portrait: it sits on the back-right, straight above the ground station. It drifts slowly and never crosses the phone.
+  const wide = useThree((st) => st.size.width >= 1024)
   useFrame((state, dt) => {
-    const t = reduced ? -0.9 : state.clock.elapsedTime * 0.05 - 0.9
+    const drift = reduced ? 0 : Math.sin(state.clock.elapsedTime * 0.12) * 0.1
+    const t = (wide ? -1.85 : -0.9) + drift
     if (!g.current) return
     g.current.position.set(Math.cos(t) * ORBIT_R, ORBIT_H, Math.sin(t) * ORBIT_R)
-    g.current.lookAt(STATION_POS.x, STATION_TOP, STATION_POS.z)
+    g.current.lookAt(ANTENNA_TOP.x, ANTENNA_TOP.y, ANTENNA_TOP.z)
     const l = link.current
     if (l) {
       const p = g.current.position
-      l.geometry.setPositions([p.x, p.y - 0.1, p.z, STATION_POS.x, STATION_TOP, STATION_POS.z])
+      const from = _dl0.set(p.x, p.y - 0.1, p.z)
+      if (wide) {
+        // Wide screens: the satellite is in the sky left of the phone, so the downlink arcs over the phone
+        // (through the gap under the nav) and drops onto the antenna from the right.
+        _dlCurve.v0.copy(from); _dlCurve.v3.copy(ANTENNA_TOP)
+        _dlCurve.getPoints(DL_N).forEach((q, i) => { _dlPts[i * 3] = q.x; _dlPts[i * 3 + 1] = q.y; _dlPts[i * 3 + 2] = q.z })
+      } else {
+        for (let i = 0; i <= DL_N; i++) {
+          _dl0.lerpVectors(from, ANTENNA_TOP, i / DL_N)
+          _dlPts[i * 3] = _dl0.x; _dlPts[i * 3 + 1] = _dl0.y; _dlPts[i * 3 + 2] = _dl0.z
+        }
+        _dl0.copy(from)
+      }
+      l.geometry.setPositions(_dlPts)
       l.computeLineDistances()
       if (!reduced) (l.material as unknown as { dashOffset: number }).dashOffset -= dt * 1.2
     }
@@ -310,7 +270,7 @@ function Satellite({ reduced }: { reduced: boolean }) {
   return (
     <>
       <Line points={ring} color={C.orbit} lineWidth={1.2} transparent opacity={0.8} />
-      <Line ref={link} points={[[0, ORBIT_H, 0], [0, PHONE_TOP, 0]]} color={C.orange} lineWidth={2} dashed dashSize={0.18} gapSize={0.14} transparent opacity={0.9} />
+      <Line ref={link} points={Array.from({ length: DL_N + 1 }, (_, i): [number, number, number] => [0, ORBIT_H - (i / DL_N) * 2, 0])} color={C.orange} lineWidth={2} dashed dashSize={0.18} gapSize={0.14} transparent opacity={0.9} />
       <group ref={g} scale={0.75}>
         <RoundedBox args={[0.45, 0.45, 0.6]} radius={0.08} smoothness={3}>
           <meshStandardMaterial color={C.cream} metalness={0} roughness={0.8} />
@@ -410,11 +370,18 @@ function Avatar({ reduced }: { reduced: boolean }) {
 
 /* ---------- DGNSS signal path: ground reference station -> backend server -> phone + browser ---------- */
 const STATION_POS = new THREE.Vector3(2.8, stackTop, -1.85)
-const STATION_TOP = 1.95
+/** Top of the station's GNSS antenna dome, in world space (local 1.85 x group scale 0.95). */
+const ANTENNA_TOP = new THREE.Vector3(STATION_POS.x, STATION_POS.y + 1.85 * 0.95, STATION_POS.z)
 const SERVER_POS = new THREE.Vector3(3.35, stackTop, -0.45)
 const SERVER_TOP = 1.42
 const BROWSER_POS = new THREE.Vector3(3.35, stackTop + 2.85, -1.0)
-const PHONE_RIGHT_MID = new THREE.Vector3(PHONE_W / 2 + 0.02, PHONE_Y + 0.35, SLAB_Z + 0.05)
+/** Low on the phone's right edge, just above the stack, where the server's correction stream arrives. */
+const PHONE_LOW = new THREE.Vector3(PHONE_W / 2 + 0.02, stackTop + 1.0, SLAB_Z + 0.12)
+
+/** Quadratic control point that makes the curve pass through `apex` at t = 0.5. */
+function apexControl(a: THREE.Vector3, b: THREE.Vector3, apex: THREE.Vector3) {
+  return apex.clone().multiplyScalar(2).sub(a.clone().add(b).multiplyScalar(0.5))
+}
 
 function GroundStation() {
   const legs = useMemo(() => [0, 1, 2].map((i) => {
@@ -459,14 +426,16 @@ function GroundStation() {
 
 function BackendServer({ reduced }: { reduced: boolean }) {
   const leds = useRef<THREE.MeshBasicMaterial[]>([])
+  const body = useRef<THREE.Group>(null)
   useFrame((state) => {
     if (reduced) return
+    if (body.current) body.current.scale.setScalar(0.75 * (1 + 0.025 * Math.sin(state.clock.elapsedTime * 1.6)))
     leds.current.forEach((m, i) => {
       if (m) m.opacity = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(state.clock.elapsedTime * 3 + i * 1.3))
     })
   })
   return (
-    <group position={SERVER_POS} scale={0.75}>
+    <group ref={body} position={SERVER_POS} scale={0.75}>
       <RoundedBox args={[0.95, SERVER_TOP, 0.8]} radius={0.1} smoothness={4} position={[0, SERVER_TOP / 2, 0]}>
         <meshStandardMaterial color={C.cream} roughness={0.9} />
       </RoundedBox>
@@ -548,16 +517,17 @@ function SignalPath({ reduced, showBrowser }: { reduced: boolean; showBrowser: b
   const b = useRef<React.ComponentRef<typeof QuadraticBezierLine>>(null)
   const c = useRef<React.ComponentRef<typeof QuadraticBezierLine>>(null)
   const pts = useMemo(() => {
-    const stationOut = new THREE.Vector3(STATION_POS.x + 0.35, stackTop + 0.08, STATION_POS.z + 0.45)
-    const serverIn = new THREE.Vector3(SERVER_POS.x + 0.1, stackTop + SERVER_TOP, SERVER_POS.z - 0.3)
-    const serverLeft = new THREE.Vector3(SERVER_POS.x - 0.45, stackTop + SERVER_TOP * 0.55, SERVER_POS.z + 0.1)
-    const serverTop = new THREE.Vector3(SERVER_POS.x + 0.05, stackTop + SERVER_TOP, SERVER_POS.z - 0.1)
+    // Both correction streams hug the top of the stack, in front of the station's tripod, so nothing crosses the antenna.
+    const stationOut = new THREE.Vector3(STATION_POS.x + 0.2, stackTop + 0.55, STATION_POS.z + 0.2)
+    const serverIn = new THREE.Vector3(SERVER_POS.x - 0.2, stackTop + 0.45, SERVER_POS.z - 0.25)
+    const serverLeft = new THREE.Vector3(SERVER_POS.x - 0.36, stackTop + 0.6, SERVER_POS.z + 0.3)
+    const serverTop = new THREE.Vector3(SERVER_POS.x + 0.1, stackTop + SERVER_TOP * 0.75, SERVER_POS.z + 0.1)
     const browserIn = new THREE.Vector3(BROWSER_POS.x + 0.2, BROWSER_POS.y - 0.64, BROWSER_POS.z + 0.08)
     return {
       stationOut, serverIn, serverLeft, serverTop, browserIn,
-      midA: stationOut.clone().lerp(serverIn, 0.5).add(new THREE.Vector3(0.75, 0.1, 0.2)),
-      midB: serverLeft.clone().lerp(PHONE_RIGHT_MID, 0.5).add(new THREE.Vector3(0, 0.15, 0.35)),
-      midC: serverTop.clone().lerp(browserIn, 0.5).add(new THREE.Vector3(0.35, 0, 0)),
+      midA: apexControl(stationOut, serverIn, new THREE.Vector3((stationOut.x + serverIn.x) / 2 + 0.1, stackTop + 0.35, (stationOut.z + serverIn.z) / 2 - 0.1)),
+      midB: apexControl(serverLeft, PHONE_LOW, new THREE.Vector3(1.9, stackTop + 0.45, 0.75)),
+      midC: apexControl(serverTop, browserIn, new THREE.Vector3(3.35, stackTop + 1.7, -0.4)),
     }
   }, [])
   useFrame((_, dt) => {
@@ -569,7 +539,7 @@ function SignalPath({ reduced, showBrowser }: { reduced: boolean; showBrowser: b
   return (
     <>
       <QuadraticBezierLine ref={a} start={pts.stationOut} end={pts.serverIn} mid={pts.midA} color={C.orange} lineWidth={2.2} dashed dashSize={0.14} gapSize={0.1} />
-      <QuadraticBezierLine ref={b} start={pts.serverLeft} end={PHONE_RIGHT_MID} mid={pts.midB} color={C.orange} lineWidth={2.4} dashed dashSize={0.16} gapSize={0.1} />
+      <QuadraticBezierLine ref={b} start={pts.serverLeft} end={PHONE_LOW} mid={pts.midB} color={C.orange} lineWidth={2.4} dashed dashSize={0.16} gapSize={0.1} />
       {showBrowser && <QuadraticBezierLine ref={c} start={pts.serverTop} end={pts.browserIn} mid={pts.midC} color={C.orange} lineWidth={2.2} dashed dashSize={0.14} gapSize={0.1} />}
     </>
   )
@@ -699,7 +669,6 @@ function World({ quality, reduced }: { quality: 'high' | 'low'; reduced: boolean
       <group ref={group}>
         <Stack quality={quality} reduced={reduced} />
         <Phone reduced={reduced} />
-        <FloatingCards reduced={reduced} />
         <Satellite reduced={reduced} />
         <GroundStation />
         <BackendServer reduced={reduced} />
