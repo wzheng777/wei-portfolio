@@ -45,8 +45,8 @@ export const profile = {
     linkedin: 'https://www.linkedin.com/in/xing-wei-wei-zheng-74b4a417/',
     github: 'https://github.com/wzheng777',
     email: 'weizheng777@gmail.com',
-    /** Public résumé PDF without address/phone. Not provided yet, so the CTA falls back to an email request. */
-    resumePdf: null as string | null, // [Résumé PDF URL — to fill]
+    /** Public résumé PDF (no address/phone) in public/, resolved under the Vite base path. */
+    resumePdf: `${import.meta.env.BASE_URL}Wei-Zheng-Resume.pdf`,
   },
 }
 

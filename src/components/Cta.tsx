@@ -48,7 +48,6 @@ function Magnet({ href, className, children, external }: { href: string; classNa
 
 export function CtaRow({ className = '' }: { className?: string }) {
   const { linkedin, github, email, resumePdf } = profile.links
-  const resumeHref = resumePdf ?? `mailto:${email}?subject=${encodeURIComponent('Résumé request')}`
   return (
     <div className={`grid grid-cols-2 gap-2 min-[420px]:flex min-[420px]:flex-wrap sm:gap-3 ${className}`}>
       <Magnet href={linkedin} className={primaryBtn} external>
@@ -60,8 +59,8 @@ export function CtaRow({ className = '' }: { className?: string }) {
       <Magnet href={`mailto:${email}`} className={ghostBtn}>
         <MailIcon /> Email
       </Magnet>
-      <Magnet href={resumeHref} className={ghostBtn} external={!!resumePdf}>
-        <FileIcon /> Résumé<span className="sr-only">{resumePdf ? ' (PDF)' : ', request by email'}</span>
+      <Magnet href={resumePdf} className={ghostBtn} external>
+        <FileIcon /> Résumé<span className="sr-only"> (PDF, opens in a new tab)</span>
       </Magnet>
     </div>
   )
