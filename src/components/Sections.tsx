@@ -23,7 +23,7 @@ function Section({ id, title, intro, children }: { id: string; title: string; in
 
 export function About() {
   return (
-    <Section id="about" title="Hardware first, software everywhere">
+    <Section id="about" title="Software for every layer of a connected device">
       <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr]">
         <div className="max-w-[64ch] space-y-5 text-[1.0625rem] leading-[1.7] text-ink/90">
           {about.paragraphs.map((p) => <p key={p.slice(0, 24)}>{p}</p>)}
@@ -112,7 +112,7 @@ export function Experience() {
 
 export function Skills() {
   return (
-    <Section id="skills" title="Skills, bottom of the stack to the top">
+    <Section id="skills" title="Skills across the software stack">
       <div className="grid gap-x-10 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
         {skills.map((g) => (
           <div key={g.name} className="border-t-2 border-accent pt-4">
@@ -159,7 +159,7 @@ export function Contact() {
   const { linkedin, github, email } = profile.links
   const row = 'flex min-h-11 items-center gap-3 rounded py-2 text-ink underline-offset-4 hover:text-accent-ink hover:underline'
   return (
-    <Section id="contact" title="Let's talk about your hardware" intro="Open to embedded, Android platform and mobile roles: full-time or contract, remote or in the Lower Mainland.">
+    <Section id="contact" title="Let's build your next app or platform" intro="Open to full-time roles in mobile (Android and React Native), Android platform and backend / full-stack development. Remote or hybrid.">
       <div className="grid gap-10 md:grid-cols-[1.4fr_1fr] md:items-end">
         <CtaRow />
         <ul className="space-y-1">

@@ -52,15 +52,15 @@ export const profile = {
 
 export const about = {
   paragraphs: [
-    'I have spent more than 15 years building software for every layer of a connected device. At DDS Wireless I customized Android for taxi and paratransit fleet hardware: board support packages, U-Boot, display and card-reader bring-up, and download-and-replace firmware OTA updates (with custom recovery). At Rx Networks I built GNSS correction software end to end: an Android NTRIP client library in C++, a Java Netty caster, SSR2OSR and DGNSS servers, and the Python pipelines feeding InfluxDB and Grafana. Across jobs I have also built web and React Native front ends.',
-    'I started on the hardware side as an electronics technologist, designing and testing power supply and DC/DC converter prototypes, and lab work with oscilloscopes, multimeters and signal generators is still part of my toolkit, along with FCC, ISED and CE regulatory testing. I have mentored junior developers and coached new engineers along the way.',
+    'I have spent more than 15 years building software for every layer of a connected device. At DDS Wireless I designed, architected and built an end-to-end taxi and paratransit platform in React Native for Android and iOS, and customized Android for the taxi and paratransit fleet hardware: board support packages, U-Boot, display and card-reader bring-up, and download-and-replace firmware OTA updates (with custom recovery). At Rx Networks I built GNSS correction software end to end: an Android NTRIP client library in C++, a Java Netty caster, SSR2OSR and DGNSS servers, and the Python pipelines feeding InfluxDB and Grafana. Across jobs I have also built backend services and web and React Native front ends.',
+    'I started as an electronics technologist, and lab and debugging work with oscilloscopes, multimeters and signal generators is still part of my toolkit, so I know the hardware well enough to work close to it. I have mentored junior developers and coached new engineers along the way.',
   ],
   details: [
     { label: 'Licence', value: 'Professional Engineer (P.Eng.), software' },
     { label: 'Degree', value: 'Bachelor of Computer Engineering, University of Victoria (2005–2007)' },
     { label: 'Diploma', value: 'Electronics Engineering Technology, Computer Control option, BCIT (2000–2002)' },
     { label: 'Volunteer', value: 'Squadron Sponsoring Committee, 583 Air Cadets, Maple Ridge (2024–present)' },
-    { label: 'Open to', value: 'Embedded and firmware, Android platform / AOSP / BSP, and mobile roles. Remote, hybrid or on-site.' },
+    { label: 'Open to', value: 'Full-time roles in mobile (Android and React Native), Android platform / AOSP / BSP, and backend / full-stack. Remote or hybrid.' },
   ],
 }
 
@@ -173,13 +173,8 @@ export const experience: Role[] = [
 
 export const skills: SkillGroup[] = [
   {
-    name: 'Close to the metal',
-    blurb: 'Bringing up boards and keeping devices alive in the field.',
-    items: ['AOSP / Android BSP', 'U-Boot', 'Board bring-up', 'Kernel watchdog & thermal tuning', 'USB drivers', 'Bluetooth Low Energy', 'Download-and-replace firmware OTA (custom recovery)', 'C / C++ / JNI'],
-  },
-  {
     name: 'Mobile',
-    blurb: 'Native and cross-platform apps on top of the hardware.',
+    blurb: 'Native and cross-platform apps for Android and iOS.',
     items: ['Android (Java, Kotlin)', 'iOS (Objective-C)', 'React Native', 'React', 'Xamarin / C#', 'TomTom SDK', 'Firebase'],
   },
   {
@@ -196,6 +191,11 @@ export const skills: SkillGroup[] = [
     name: 'GNSS & data',
     blurb: 'Turning raw satellite data into something people can read.',
     items: ['NTRIP client & caster', 'DGNSS / SSR2OSR', 'Python, NumPy, Pandas', 'InfluxDB', 'Grafana', 'Bash automation'],
+  },
+  {
+    name: 'Close to the metal',
+    blurb: 'Bringing up boards and keeping devices alive in the field.',
+    items: ['AOSP / Android BSP', 'U-Boot', 'Board bring-up', 'Kernel watchdog & thermal tuning', 'USB drivers', 'Bluetooth Low Energy', 'Download-and-replace firmware OTA (custom recovery)', 'C / C++ / JNI'],
   },
   {
     name: 'Hardware lab',
