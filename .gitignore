@@ -1,0 +1,16 @@
+node_modules
+dist
+*.local
+.DS_Store
+.vite
+.venv*
+**/.venv*
+__pycache__
+*.pyc
+.cache
+.next
+.parcel-cache
+*.tsbuildinfo
+node_modules/.tmp
+avatar/old-chip/
+scripts/*.tmp.mjs
