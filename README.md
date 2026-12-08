@@ -46,12 +46,12 @@ The site is fully static; no server code is needed.
 ### Netlify
 - New site from Git. Build command `npm run build`, publish directory `dist`.
 
-### GitHub Pages
-- Pages serves project sites from `https://<user>.github.io/<repo>/`, so the asset paths need a base. Either:
-  - set `base: '/wei-portfolio/'` in `vite.config.ts` (match the repo name), or
-  - build with `npx vite build --base=/wei-portfolio/`.
-- If the site is served from a user/organization page (`<user>.github.io`) or a custom domain, keep the default `base: '/'`.
-- Publish the `dist/` folder (for example with the official GitHub Actions "Deploy static site to Pages" workflow, or `npx gh-pages -d dist`). Not enabled here.
+### GitHub Pages (live)
+**Live site: https://wzheng777.github.io/wei-portfolio/**
+
+- Every push to `main` (and a manual run from the Actions tab) builds and deploys the site through `.github/workflows/deploy.yml`: `npm ci`, `npm run build`, then the official `upload-pages-artifact` and `deploy-pages` actions. Pages is set to the "GitHub Actions" build type.
+- Pages serves project sites from `https://<user>.github.io/<repo>/`, so the build runs with `VITE_BASE=/wei-portfolio/`. `vite.config.ts` reads it as `base: process.env.VITE_BASE ?? '/'`, so local dev and hosts that serve from the root keep the default `/`.
+- To build for Pages locally: `VITE_BASE=/wei-portfolio/ npm run build`.
 
 ### Your own Linux server (nginx)
 ```bash
